@@ -65,41 +65,6 @@ impl AdaptiveBatching {
         }
     }
 
-    #[cfg(all(
-        feature = "experimental-predictive-demand",
-        not(feature = "confidence-predictor")
-    ))]
-    #[inline(always)]
-    fn demand_transfer_target(demand: usize, available: usize, max: usize) -> usize {
-        (((available >> 2) + demand) >> 1).clamp(1, max)
-    }
-
-    #[cfg(not(feature = "confidence-predictor"))]
-    #[inline(always)]
-    pub fn update_transfer(&self, init_batch: usize, available: usize, max: usize) {
-        let old = self.state.load(Ordering::Relaxed);
-        let (batch, _) = Self::decode(old, init_batch);
-        let batch = batch.clamp(1, max);
-        #[cfg(feature = "experimental-predictive-demand")]
-        let target = Self::demand_transfer_target(self.expected_demand(init_batch), available, max);
-        #[cfg(not(feature = "experimental-predictive-demand"))]
-        let target = (available >> 2).clamp(1, max);
-        let next = if target > batch {
-            batch + ((target - batch) >> 2).max(1)
-        } else if target < batch {
-            batch - ((batch - target) >> 2).max(1)
-        } else {
-            batch
-        };
-
-        let new = Self::encode(next, 0);
-        if new != old {
-            let _ =
-                self.state
-                    .compare_exchange_weak(old, new, Ordering::Relaxed, Ordering::Relaxed);
-        }
-    }
-
     #[cfg(feature = "experimental-predictive-demand")]
     #[inline(always)]
     pub fn expected_demand(&self, init: usize) -> usize {
@@ -124,7 +89,6 @@ impl AdaptiveBatching {
         self.demand.reset_after_fork();
     }
 
-    #[cfg(feature = "confidence-predictor")]
     #[inline(always)]
     fn decode_transfer(state: usize, init_batch: usize) -> (usize, u8, u8) {
         if unlikely(state == 0) {
@@ -136,7 +100,6 @@ impl AdaptiveBatching {
         }
     }
 
-    #[cfg(feature = "confidence-predictor")]
     #[inline(always)]
     pub fn transfer_batch(&self, init_batch: usize, fallback: usize) -> (usize, bool) {
         let state = self.state.load(Ordering::Relaxed);
@@ -146,7 +109,6 @@ impl AdaptiveBatching {
         (confidence_policy::request(candidate, is_low), is_low)
     }
 
-    #[cfg(feature = "confidence-predictor")]
     #[inline(always)]
     pub fn update_transfer_feedback(
         &self,
@@ -187,7 +149,6 @@ impl AdaptiveBatching {
     }
 }
 
-#[cfg(feature = "confidence-predictor")]
 mod confidence_policy {
     #[inline(always)]
     pub(super) fn request(candidate: usize, is_low: bool) -> usize {

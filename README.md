@@ -79,9 +79,9 @@ A free block belongs to the cache holding it, not permanently to the thread or C
 
 ### Separate policies for separate jobs
 
-- **Inventory-aware transfer batching.** The default predictor uses the supplying transfer list's sampled inventory, including cross-CPU steals. Its target is one quarter of that inventory, within class limits; each update closes one quarter of the gap to the target.
+- **Confidence-based transfer batching.** Transfer requests are sized from requested/obtained counts, supply, and a confidence history. Short fills reduce confidence and back requests off; sustained full fills let the batch grow, up to each size class's CPU-cache capacity. This is how the allocator adapts when supply tightens under memory pressure.
 - **Independent bulk-refill sizing.** Fresh-block initialization has its own per-CPU/per-class predictor. Reusing initialized blocks and obtaining fresh blocks do not share one batch policy.
-- **Optional batching policies.** `confidence-predictor` adds confidence-based transfer sizing. `experimental-predictive-demand` adds refill-only demand feedback. Both are opt-in; neither is a universal performance improvement.
+- **Optional demand feedback.** `experimental-predictive-demand` adds refill-only demand feedback. It is opt-in and not a universal improvement.
 - **NUMA-aware placement and reuse.** Transfer stealing, refill arenas, pending spans, and the large-object backend prefer the current node before trying remote nodes. Placement uses preferred `mbind` policy, not guaranteed physical locality; the public capability surface reports NUMA support as partial.
 
 ### Large allocations and reclamation
@@ -286,19 +286,18 @@ All features are **disabled by default**. Enable only what you need with `--feat
 
 | Feature | What it does |
 |---|---|
-| `confidence-predictor` | Uses confidence feedback to size transfer batches, up to each size class's CPU-cache capacity. |
 | `experimental-predictive-demand` | Forecasts refill demand from completed refill observations and elapsed depletion time. Feeds either transfer predictor without bookkeeping on allocation/free cache hits. |
 | `lazy-page-trim` | Uses lazy page reclamation instead of immediately discarding small-allocation pages. |
 | `trim-aggressively` | Keeps idle-class trimming eligibility tighter. |
 | `page-backend-no-huge-page` | Discourages huge pages for slab arenas. May reduce RSS at the cost of more TLB pressure. |
 | `page-backend-huge-page` | Requests huge pages for slab arenas. Ignored when `page-backend-no-huge-page` is also enabled. |
 
-`confidence-predictor` and `experimental-predictive-demand` work independently or together. Neither is included in `extra-checks`. They may improve or worsen throughput, latency, and memory usage—benchmark your workload before enabling them. The demand policy is experimental; disabled builds omit its state and sampling entirely.
+The confidence-based transfer predictor is always on (the former `confidence-predictor` feature was removed and the old inventory-smoothing policy deleted). `experimental-predictive-demand` is not included in `extra-checks`; it may improve or worsen throughput, latency, and memory usage, so benchmark your workload before enabling it. Disabled builds omit its state and sampling entirely.
 
-For example, to try both in a preload build:
+For example, to try demand feedback in a preload build:
 
 ```sh
-cargo build --release --features preload,confidence-predictor,experimental-predictive-demand
+cargo build --release --features preload,experimental-predictive-demand
 ```
 
 ### Additional checks and advanced settings

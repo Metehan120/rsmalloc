@@ -25,7 +25,7 @@ Evaluate absolute refill counts and their cost, not just a predictor miss percen
 
 `with_max_refill_retries` controls retry policy used by refill/backing reservations. More attempts may help transient failures, but cost slow-path work and cannot repair unsupported RSEQ or guarantee allocation success. It does not remove ordinary cache-hit overhead.
 
-`confidence-predictor` and `experimental-predictive-demand` are opt-in policies. Test each independently before combining them, including their memory and latency effects. Demand feedback runs at refill time, not every cache hit; enabled builds also carry additional per-CPU state. Neither is part of `extra-checks`.
+Confidence-based transfer batching is always on. `experimental-predictive-demand` is opt-in; test its memory and latency effects before enabling it. Demand feedback runs at refill time, not every cache hit; enabled builds also carry additional per-CPU state. It is not part of `extra-checks`.
 
 ## Arena and region sizing
 

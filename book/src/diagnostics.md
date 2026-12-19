@@ -22,7 +22,7 @@ These are feature dependency groups, **not one cumulative ladder**. Enable only 
 | `debug-full` | Convenience bundle through `transfer-debug-exact`. | Broad counter instrumentation, without exact predictor diagnosis. |
 | `debug-full-critic` | `debug-full` plus `debug-predictor-exact`; total internal allocation/free call counters. | Broadest counter bundle; particularly unsuitable for performance comparisons. |
 
-A practical progression is base reports first, transfer or lock detail second, and exact predictor diagnosis only when refills warrant investigation. With `confidence-predictor`, predictor logs include `is_low` captured before feedback. The bulk log label `mmap` means the bulk-refill path, **not necessarily a mapping syscall**.
+A practical progression is base reports first, transfer or lock detail second, and exact predictor diagnosis only when refills warrant investigation. Predictor logs include `is_low` captured before feedback. The bulk log label `mmap` means the bulk-refill path, **not necessarily a mapping syscall**.
 
 For preload, select these features when building the library as described in [LD_PRELOAD](./preload.md); `debug-preload` is the base reporting combination. For Rust, enable features on the allocator dependency. Keep symbols matched to each artifact. If comparing artifacts, verify that the intended library is loaded and that diagnostic features did not remain enabled in the timing build.
 

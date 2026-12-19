@@ -495,10 +495,7 @@ impl SlabCache {
         use crate::utility::{Alignment, SIZE_CLASSES};
         let cpu = &self.get_inner().cache[cpu_id];
         let cached = cpu.cache[refill_class].usage.load(AtomicOrdering::Relaxed);
-        #[cfg(feature = "confidence-predictor")]
         let max = crate::utility::PREDICTOR_BATCHING[refill_class];
-        #[cfg(not(feature = "confidence-predictor"))]
-        let max = crate::utility::ITERATIONS[refill_class];
         cpu.transfer_batching[refill_class].begin_demand_sample(
             crate::core_prim::predictor::demand_clock_ns(),
             crate::core_prim::predictor::PREDICTOR_INIT_BATCH,

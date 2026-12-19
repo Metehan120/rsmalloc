@@ -59,10 +59,10 @@ I = ITERATIONS[class] = max(1, floor(T / B))
 `CACHE_HIGH_BLOCKS` uses 128 KiB for payloads below 256 bytes and 96 KiB
 for larger classes, divided by `B`, with a minimum of one block; blocks larger
 than `SMALL_CLASS_BYTES` also get a one-block high-water mark.
-With `confidence-predictor`, the transfer limit is
+The transfer limit is
 `P = PREDICTOR_BATCHING[class] = CACHE_HIGH_BLOCKS[class] + 1`.
 One object is returned immediately, leaving at most the cache high-water count.
-Default transfer and all bulk requests use `I` instead.
+Bulk requests use `I` instead.
 
 `PREDICTOR_INIT_BATCH` starts at 128; `BULK_FILL_PREDICTOR_INIT_BATCH`
 starts at 384. Bootstrap configures the former, not the latter.
@@ -136,32 +136,9 @@ On x86-64, `AtomicOrdering::TransferFetchOp` and `TransferFetchLoad` map to
 Relaxed; the aarch64 branches use AcqRel/Acquire, but this crate currently
 rejects non-x86-64 targets (`src/internals/atomics/mod.rs`, `src/lib.rs`).
 
-## Default transfer policy: inventory smoothing
+## Transfer policy: confidence feedback
 
-Without `confidence-predictor`, let `M = I`, `A = available`, and
-`b = clamp(decoded_batch, 1, M)`. Integer shifts mean floor division.
-
-```text
-t = clamp(A >> 2, 1, M)
-if experimental-predictive-demand:
-    t = clamp(((A >> 2) + expected_demand(init)) >> 1, 1, M)
-if t > b: next = b + max((t - b) >> 2, 1)
-if t < b: next = b - max((b - t) >> 2, 1)
-if t = b: next = b
-state = (next << 8) | 0
-```
-
-This quarter-step controller tracks a fraction of sampled transfer inventory.
-It does **not** use `update_refill`'s low-demand hysteresis.
-`fill` updates it only after `try_pop` returns `Some`; an entirely dry search
-falls through to fresh refill without a zero-obtained transfer update.
-
-Source: `src/core_prim/predictor.rs` — `update_transfer`;
-`src/inner/alloc.rs` — `fill`.
-
-## Optional confidence policy
-
-`confidence-predictor` changes transfer requests and feedback, not bulk policy.
+The confidence policy governs transfer requests and feedback, not bulk policy.
 Its zero state is `(batch=max(init,1), confidence=5, low=0)`.
 The low byte packs `confidence | (low << 4)`; both scores remain in `0..=10`.
 Let `c` and `l` be those scores, `q = min(batch, P)`, and

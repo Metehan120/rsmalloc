@@ -7,7 +7,6 @@ use std::{
 
 #[cfg(feature = "preload")]
 use crate::inner::preload::libc_int::set_nomem;
-#[cfg(feature = "confidence-predictor")]
 use crate::utility::PREDICTOR_BATCHING;
 use crate::{
     BIG_MAGIC, Header, MAGIC, RSMallocError,
@@ -51,14 +50,11 @@ unsafe fn record_refill_prediction(
         return;
     }
 
-    #[cfg(feature = "confidence-predictor")]
     let max_batch = if _can_probe_more {
         PREDICTOR_BATCHING[class]
     } else {
         ITERATIONS[class]
     };
-    #[cfg(not(feature = "confidence-predictor"))]
-    let max_batch = ITERATIONS[class];
 
     if count == wanted && wanted >= 8 && wanted < max_batch {
         crate::REFILL_UNDER_PREDICTS.fetch_add(1, Ordering::Relaxed);
@@ -110,10 +106,7 @@ unsafe fn record_refill_prediction(
         return;
     }
 
-    #[cfg(feature = "confidence-predictor")]
     let max_batch = PREDICTOR_BATCHING[class];
-    #[cfg(not(feature = "confidence-predictor"))]
-    let max_batch = ITERATIONS[class];
 
     if wanted >= 8 && wanted < max_batch {
         if let Some(cache) = SLAB_CACHE.try_pop(class, 1, cpu_id) {
@@ -158,16 +151,6 @@ unsafe fn take_one_from_batch(
 
     (*first).next.store(null_mut(), Release);
     MaybeNull::new(first)
-}
-
-#[cfg(not(feature = "confidence-predictor"))]
-macro_rules! refill {
-    ($class:expr, $cpu_id:expr) => {{
-        let batch = SLAB_CACHE
-            .transfer_predictor($cpu_id, $class)
-            .batch(PREDICTOR_INIT_BATCH, ITERATIONS[$class]);
-        batch
-    }};
 }
 
 macro_rules! bulk_refill {
@@ -240,10 +223,6 @@ pub unsafe fn fill(class: usize) -> MaybeNull<Header> {
     #[cfg(feature = "experimental-predictive-demand")]
     let demand_sample = SLAB_CACHE.profile_refill_demand(cpu_id, class);
 
-    #[cfg(not(feature = "confidence-predictor"))]
-    let cache_batch = refill!(class, cpu_id);
-
-    #[cfg(feature = "confidence-predictor")]
     let (cache_batch, low_request) = SLAB_CACHE
         .transfer_predictor(cpu_id, class)
         .transfer_batch(PREDICTOR_INIT_BATCH, PREDICTOR_BATCHING[class]);
@@ -256,13 +235,7 @@ pub unsafe fn fill(class: usize) -> MaybeNull<Header> {
 
     let transfer_result = SLAB_CACHE.try_pop(class, cache_batch, cpu_id);
     if let Some(transfer_cache) = transfer_result {
-        #[cfg(all(feature = "predictor-debug", not(feature = "confidence-predictor")))]
-        eprintln!(
-            "refill (transfer):\n class: {class}, \n caller cpu_id: {cpu_id}, \n returned cpu_id: {}, \n expected_size: {cache_batch}, \n observed_size: {}, \n available_total: {}",
-            transfer_cache.cpu_id, transfer_cache.total, transfer_cache.available
-        );
-
-        #[cfg(all(feature = "predictor-debug", feature = "confidence-predictor"))]
+        #[cfg(feature = "predictor-debug")]
         eprintln!(
             "refill (transfer):\n class: {class}, \n caller cpu_id: {cpu_id}, \n returned cpu_id: {}, \n expected_size: {cache_batch}, \n observed_size: {}, \n available_total: {}, \n is_low: {low_request}",
             transfer_cache.cpu_id, transfer_cache.total, transfer_cache.available
@@ -274,16 +247,6 @@ pub unsafe fn fill(class: usize) -> MaybeNull<Header> {
         ))]
         eprintln!(" expected_demand: {expected_demand}");
 
-        #[cfg(not(feature = "confidence-predictor"))]
-        SLAB_CACHE
-            .transfer_predictor(cpu_id, class)
-            .update_transfer(
-                PREDICTOR_INIT_BATCH,
-                transfer_cache.available,
-                ITERATIONS[class],
-            );
-
-        #[cfg(feature = "confidence-predictor")]
         SLAB_CACHE
             .transfer_predictor(cpu_id, class)
             .update_transfer_feedback(

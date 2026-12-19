@@ -63,7 +63,7 @@ Two policies serve different jobs:
 - **Transfer batching** chooses how many already initialized blocks to request. By default it targets one quarter of the supplying list's sampled inventory, clamped to class limits, and closes one quarter of the gap at each update.
 - **Bulk-fill batching** controls fresh-block initialization independently. Per-CPU/class pending spans allow later refills to continue initialization; collisions and overflow use a shared queue.
 
-`confidence-predictor` changes transfer sizing. `experimental-predictive-demand` adds completion-based, bounded-trend demand forecasting from accepted refill deliveries. Neither is default, neither removes cache-hit costs, and either can regress performance or memory use. Advisory prediction affects policy, not correctness.
+Transfer sizing is confidence-based. `experimental-predictive-demand` adds completion-based, bounded-trend demand forecasting from accepted refill deliveries. The demand model is not default, does not remove cache-hit costs, and can regress performance or memory use. Advisory prediction affects policy, not correctness.
 
 ## Backing memory and large objects
 

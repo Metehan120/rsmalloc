@@ -31,7 +31,6 @@ check-owned-on-alloc = []
 # Opt-in ownership validation before free's metadata reads; otherwise foreign handling is best-effort.
 validate-foreign-first = []
 # Opt-in confidence-based transfer batching; may affect overall allocator performance.
-confidence-predictor = []
 # Opt-in direct next-demand forecasting from completed refill observations.
 experimental-predictive-demand = []
 

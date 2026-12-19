@@ -10,7 +10,7 @@ An RSEQ-based memory allocator for Rust and C applications on Linux `x86_64`. RS
 
 **Status: `0.3.0-alpha`. Alpha-quality software — not production-ready.** Performance and memory retention are workload-dependent. See [Status & Limitations](#status--limitations) before using it outside development.
 
-[crates.io](https://crates.io/crates/rsmalloc) · [User and Performance Guide](book/src/introduction.md) · [Architecture](ARCHITECTURE.md) · [Release Notes](UPDATES.md) · [Roadmap](ROADMAP.md) · [Todo](TODO.md) · [Benchmarks](benchmarks/benchmarks.md) · [Contributing](CONTRIBUTING.md)
+[crates.io](https://crates.io/crates/rsmalloc) · [Blog](blog/README.md) · [User and Performance Guide](book/src/introduction.md) · [Architecture](ARCHITECTURE.md) · [Release Notes](UPDATES.md) · [Roadmap](ROADMAP.md) · [Todo](TODO.md) · [Benchmarks](benchmarks/benchmarks.md) · [Contributing](CONTRIBUTING.md)
 
 The [mdBook guide](book/src/introduction.md) explains the allocation lifecycle, safe integration, tuning, and [where RSMalloc can help or fall behind](book/src/workload-fit.md). Build it locally with `mdbook build book`, or preview it with `mdbook serve book`.
 

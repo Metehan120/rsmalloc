@@ -8,7 +8,7 @@ Bug reports, correctness reviews, and test cases are the most useful contributio
 
 An RSEQ-based memory allocator for Rust and C applications on Linux `x86_64`. RSMalloc focuses on low-overhead concurrent allocation for real workloads: small-allocation caches belong to CPUs, not threads, and reusable blocks can move between CPUs as demand changes. Larger allocations use a NUMA-aware segmented-bitmap backend or direct mappings.
 
-**Status: `0.3.0-alpha`. Alpha-quality software — not production-ready.** Performance and memory retention are workload-dependent. See [Status & Limitations](#status--limitations) before using it outside development.
+**Status: `0.3.0-alpha`. Usable, but don't trust it blindly.** "Alpha" here doesn't mean unstable: RSMalloc is stable enough to power real applications (it is ZanUI's default allocator). It means performance, correctness, and stability bugs can still coexist with that, so test it on your workload and keep a fallback allocator. The API is also not settled yet: expect breaking changes between releases, and pin an exact version (ZanUI pins `=0.3.0-alpha`). Performance and memory retention are workload-dependent. See [Status & Limitations](#status--limitations) before using it outside development.
 
 [crates.io](https://crates.io/crates/rsmalloc) · [Blog](blog/README.md) · [User and Performance Guide](book/src/introduction.md) · [Architecture](ARCHITECTURE.md) · [Release Notes](UPDATES.md) · [Roadmap](ROADMAP.md) · [Todo](TODO.md) · [Benchmarks](benchmarks/benchmarks.md) · [Contributing](CONTRIBUTING.md)
 
@@ -94,9 +94,9 @@ These are design goals, not guarantees of low RSS or high throughput. See [ARCHI
 
 ## Status & Limitations
 
-- **Alpha software.** Test coverage and deployment experience are limited. The allocator has not been comprehensively audited.
+- **Alpha, not unstable.** It is usable today, but performance, correctness, and stability bugs may still exist alongside that. Test coverage and deployment experience are limited, and the allocator has not been comprehensively audited, so verify it on your workload rather than trusting it blindly.
 - **Platform-specific.** Linux `x86_64` and working libc RSEQ registration are part of the deployment contract.
-- **APIs may change.** The Rust and preload frontends are still being separated and stabilized before a stable release.
+- **The API is not settled.** Names, configuration, and behavior may change in breaking ways between releases. The Rust and preload frontends are still being separated and stabilized before a stable release.
 - **Not every path is lock-free.** Large-allocation metadata uses a sharded, lock-protected hash map; some backend operations also use locks.
 - **Loader and process interactions need testing.** Libc, dynamic loading, fork behavior, and application configuration can affect compatibility.
 - **Benchmarks are development signals.** Test your own application, allocator features, kernel, THP policy, and NUMA environment before drawing conclusions.

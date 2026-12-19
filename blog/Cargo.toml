@@ -1,0 +1,11 @@
+[package]
+name = "blog"
+description = "Tiny static blog generator: Markdown in, HTML out"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+
+[workspace]

@@ -1,5 +1,9 @@
 # Updates
 
+## Unreleased
+
+- Made confidence-based transfer batching the only transfer policy so batching adapts to supply under memory pressure. Removed the `confidence-predictor` Cargo feature and the original inventory-smoothing policy (`AdaptiveBatching::update_transfer`). Bulk-fill and trim-lifetime predictors are unchanged. Builds that enabled `confidence-predictor` must drop it from their feature list.
+
 ## v0.3.0-alpha
 
 v0.3.0-alpha (alpha-3) is RSMalloc's biggest update yet, reworking how it exposes configuration, manages refill memory, and caches large allocations. The default Rust global allocator and C preload builds now support stable Rust: partially consumed refill spans move from thread-local storage into per-CPU slots, removing allocator-owned TLS and thread-exit cleanup. The new `rsmalloc::v2` API separates ordinary tuning from security-sensitive settings and offers an optional stable native allocation interface without requiring callers to retain a Rust `Layout`.

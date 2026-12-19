@@ -238,30 +238,17 @@ Each `MainCache` has separate predictors for transfer reuse and bulk initializat
 | Opt-in confidence transfer policy | Two 4-bit scores: normal confidence and back-off evidence. |
 | Bulk-fill policy | Consecutive low-observation count. |
 
-Zeroed mapped storage means “use the configured initial batch.” Selection is a relaxed load. Feedback uses a single relaxed `compare_exchange_weak`; a failed update is dropped because prediction is advisory and retrying would add contention without affecting correctness. Neither transfer policy learns from empty transfer outcomes.
+Zeroed mapped storage means “use the configured initial batch.” Selection is a relaxed load. Feedback uses a single relaxed `compare_exchange_weak`; a failed update is dropped because prediction is advisory and retrying would add contention without affecting correctness. The transfer policy does not learn from empty transfer outcomes.
 
-### Default inventory-aware transfer batching
+### Demand forecasting (`experimental-predictive-demand`)
 
 With `experimental-predictive-demand`, refill completion forecasts demand over a 50 µs horizon from `previous_delivery * 50_000 / depletion_interval_ns`, measuring from the previous completion to the current refill start. It extrapolates the change from the previous observation, bounded to roughly half the latest observation; the first observation has no trend. The forecast is bounded by the class transfer limit and a 64 KiB block-stride budget, with a one-block minimum.
 
 The 50 µs recomputation gate is checked at transfer and bulk refill completion; accepted completions record actual deliveries even when recomputation is skipped. Sampling requires an empty starting cache and checks completion CPU and cached remainder. Generation-tagged ownership rejects overlapping refills, and a drop guard releases abandoned samples. Intervals of at least 100 ms reset history; the preload child resets history and ownership while preserving generations. Concurrent frees and migration away and back can still affect this advisory estimate. No other classes are scanned and cache hits add no sampling work.
 
-A successful transfer feeds `TransferReturn::available` to the requesting CPU's predictor, using the supplying list's inventory even for cross-CPU or remote-NUMA steals. Without `experimental-predictive-demand`, the original policy targets one quarter of that inventory. With the feature, it averages that value with expected demand. Both use the existing quarter-gap adjustment; demand influences the target rather than acting as a hard cap:
+### Confidence-based transfer batching
 
-```text
-target = clamp(available / 4, 1, class maximum)                         without experimental-predictive-demand
-target = clamp((available / 4 + expected demand) / 2, 1, class maximum) with experimental-predictive-demand
-if target > batch:
-    batch += max((target - batch) / 4, 1)
-else if target < batch:
-    batch -= max((batch - target) / 4, 1)
-```
-
-Growth and shrinkage each close one quarter of the gap, with a minimum step of one block, smoothing inventory changes without immediately jumping to the target. The low-observation byte is reset to zero for transfer updates. Samples above `isize::MAX` are ignored. A transfer miss leaves this predictor unchanged and proceeds to bulk fill; a full transfer no longer supplies a synthetic growth signal. The target guides future requests, while the actual linked list determines how many nodes a pop can return.
-
-### Opt-in confidence-based transfer batching
-
-The `confidence-predictor` Cargo feature replaces only the transfer policy. It is disabled by default and is not included in `extra-checks`; bulk-fill and lifetime predictors are unchanged. Both transfer policies can independently enable `experimental-predictive-demand`; it is disabled by default and introduces no new locks or separate allocations.
+Confidence-based transfer batching is the only transfer policy (the former `confidence-predictor` feature and the inventory-smoothing policy were removed); bulk-fill and lifetime predictors are unchanged. It can independently be combined with `experimental-predictive-demand`, which is disabled by default and introduces no new locks or separate allocations.
 
 The high bits store a **normal candidate**, not the last reduced request. The low byte packs normal confidence in its low nibble and back-off evidence in its high nibble. Both scores saturate in `0..=10`; zero-initialized state starts with confidence 5 and evidence 0.
 
@@ -560,7 +547,7 @@ Costs include:
 - 128-bit atomic transfer heads under cross-CPU overflow traffic;
 - 128-bit atomic pending-queue heads when per-CPU refill publication collides or local state is empty;
 - dependent linked-list loads during pop and batch extraction;
-- additional refill-policy work with `confidence-predictor`, whose batching changes can improve or regress overall performance depending on the workload;
+- additional refill-policy work from confidence-based transfer batching, whose batching changes can improve or regress overall performance depending on the workload;
 - retained virtual arenas/regions even when pages have been reclaimed;
 - architecture and platform dependence on Linux RSEQ and x86-64 assembly.
 
@@ -602,6 +589,6 @@ Debug builds can report:
 - radix ownership density;
 - page-arena counts and mapping requests.
 
-`predictor-debug` logs requested and returned refill counts and supplying transfer inventory. With `confidence-predictor` also enabled, transfer logs include `is_low`, recording the request mode captured before feedback rather than the predictor's mode after the update. The bulk-refill log label `mmap` denotes the bulk path, not necessarily an actual mapping syscall.
+`predictor-debug` logs requested and returned refill counts and supplying transfer inventory. Transfer logs include `is_low`, recording the request mode captured before feedback rather than the predictor's mode after the update. The bulk-refill log label `mmap` denotes the bulk path, not necessarily an actual mapping syscall.
 
 These counters describe event frequency, not performance in isolation. Instrumentation can materially alter scheduling, contention windows, and allocation throughput. Performance conclusions require optimized A/B runs, while debug reports are best used to identify which architectural path a workload exercises.

@@ -197,11 +197,7 @@ It then returns one object and pushes the remainder through the current CPU's lo
 If search returns `None`, `refill` initializes blocks using the independent bulk-fill predictor.
 Predictor changes do not occur on every local cache hit.
 
-Default `AdaptiveBatching::update_transfer` in `src/core_prim/predictor.rs` targets one quarter of sampled `available`, clamped to `[1, ITERATIONS[class]]`.
-It moves one quarter of the gap toward that target, with a minimum movement of one.
-Updates use a best-effort weak relaxed CAS, so competing or spurious failures can discard policy updates without retry.
-With `experimental-predictive-demand`, the target also incorporates a completion-based demand forecast derived from delivered blocks and depletion time. See [the demand model](architecture-refill.md#experimental-demand-completion-based-bounded-trend) for its bounded trend, caps, and finish-time gate.
-With `confidence-predictor`, `transfer_batch` and `update_transfer_feedback` instead use requested/obtained counts, supply, and confidence history; the maximum is `PREDICTOR_BATCHING[class]`, defined as the high-water count plus one.
+`transfer_batch` and `update_transfer_feedback` use requested/obtained counts, supply, and confidence history; the maximum is `PREDICTOR_BATCHING[class]`, defined as the high-water count plus one.
 That extra block permits returning one object before inserting the remainder into an empty cache, subject to the advisory admission test.
 
 Larger reuse batches amortize search, CAS, and refill calls, but increase traversal, local retention, and the chance of whole-batch overflow back to transfer.

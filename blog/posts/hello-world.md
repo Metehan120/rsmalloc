@@ -1,10 +1,10 @@
 ---
 title: Why I revived RSMalloc
 date: 2026-12-20
-summary: I sunsetted my allocator in December. A week later, ZanUI needed it. Here's what changed, and what I'm doing differently this time.
+summary: I sunsetted my allocator on November 12. About five weeks later, ZanUI needed it. Here's what changed, and what I'm doing differently this time.
 ---
 
-Not long ago, RSMalloc's README said the project was sunset. I had school, I wanted
+On November 12, RSMalloc's README said the project was sunset. I had school, I wanted
 time with family and friends, and I'd stopped believing a hobby allocator was worth
 what it cost me. I meant it.
 
@@ -26,7 +26,7 @@ the mix changes the moment you open a chapter or scroll a shelf of posters.
 
 ZanUI was on mimalloc. It struggled with that workload. So I switched ZanUI's default
 allocator to RSMalloc, and that change is the whole reason this post exists: I was now shipping my own allocator inside another
-project, and I'd just told the world it was unmaintained.
+project, and I had told the world it was unmaintained.
 
 That didn't add up. So RSMalloc is back.
 

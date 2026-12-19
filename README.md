@@ -1,8 +1,8 @@
-# Project sunset: RSMalloc was a hobby project and is no longer maintained. No future updates (including security updates) or fixes are planned.
+## Project status: revived, correctness first
 
-**From the maintainer**: RSMalloc was a hobby project of mine that I coded for fun yes I love pain and how rewarding it is when you get it running but there is one (1) thing: after r/rust deleting the post (I have zero idea why probably "no code dump" rule but it was not a code dump either... honestly I dont really care) I realized how many projects I wanna work on... and I have school and classes to work on, and yes I am still a student so its a cherry on top. There is also extra reasons for example: I wanna spend time with my family and friends as well and I realized that working on a project like RSMalloc keeping me away from talking to them. This is why I am sunsetting RSMalloc. I wish a great day to y'all.
+**From the maintainer**: RSMalloc was sunsetted for a while and is now active again, on my own terms. The reason is [zanui](https://github.com/Metehan120/zanui), another project of mine: a media-heavy anime client whose memory pressure the other allocators I tried couldn't handle. RSMalloc is being revived to serve that use case. There are no deadlines. I'm not trying to beat mimalloc or any other allocator. **Correctness comes before performance**: when a change makes the allocator faster but harder to reason about or less safe, I'll take the slower, correct version. Updates will arrive when they're ready, and I'm still a student, so the pace will be uneven.
 
-**A note for readers**: If you have experience developing memory allocators and maintaining open-source projects, feel free to reach out to me about transferring ownership of RSMalloc. Email: metehanzafer@pm.me
+Bug reports, correctness reviews, and test cases are the most useful contributions. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 # RSMalloc (Rust/RSEQ memory allocator)
 
@@ -347,7 +347,7 @@ Start with the [benchmark overview](benchmarks/benchmarks.md), or use the [detai
 
 The current comparison covers 21 workloads and five allocators, using column-wise medians of ten runs. Different column medians need not represent one actual run, and small differences do not by themselves establish statistical significance.
 
-A reproducible [MariaDB/sysbench harness](benchmarks/mariadb/README.md) and [rstress results](benchmarks/rstress_results.md) are also available. Kernel, scheduling, compiler flags, THP, NUMA layout, and allocator settings can materially change results. Compare both speed and memory use with your own workload; do not treat one synthetic ranking as a universal allocator ranking.
+A reproducible [MariaDB/sysbench harness](benchmarks/mariadb/README.md) is also available. Kernel, scheduling, compiler flags, THP, NUMA layout, and allocator settings can materially change results. Compare both speed and memory use with your own workload; these numbers are development signals for tracking regressions, not a competition or a universal ranking.
 
 ## Architecture
 

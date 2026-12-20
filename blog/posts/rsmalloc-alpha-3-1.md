@@ -2,7 +2,6 @@
 title: RSMalloc Alpha 3.1
 date: 2026-12-21
 summary: First point release since the revival. Bug fixes from the audit.
-draft: true
 ---
 
 First point release since the revival. It fixes the bugs found during the audit, mainly

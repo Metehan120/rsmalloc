@@ -7,9 +7,6 @@ summary: First point release since the revival. Bug fixes from the audit.
 First point release since the revival. It fixes the bugs found during the audit, mainly
 `realloc` in non-preload builds. No API changes.
 
-RSMalloc won't be sunset again. It stays maintained, without deadline promises, except
-for critical security issues like a CVE.
-
 ## Fixes
 
 - **`realloc`**: `GlobalAlloc::realloc` ignored the layout and guessed alignment from

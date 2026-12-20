@@ -17,8 +17,9 @@ pub trait RawInterface {
     unsafe fn rs_alloc(&self, size: usize) -> *mut u8;
     unsafe fn rs_free(&self, ptr: *mut u8);
     /// Resizes with an optional new alignment, deriving old allocation details internally.
-    /// `Some(alignment)` requires a nonzero power of two; `None` preserves the
-    /// alignment observed from `old` (or uses 16 when `old` is null).
+    /// `Some(alignment)` requires a nonzero power of two; `None` keeps 16 for
+    /// ordinary allocations (and null `old`) and preserves the observed
+    /// alignment of over-aligned ones.
     /// Invalid alignment or allocation failure returns null without freeing `old`.
     /// With valid alignment, a non-null `old` and zero size frees `old` and returns null.
     unsafe fn rs_realloc(

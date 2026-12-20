@@ -119,7 +119,6 @@ enum Flags {
     NotAllocated = 1,
     Allocated = 2,
     Reclaimed = 3,
-    BigAlloc = 4,
 }
 
 enum Messages {
@@ -186,6 +185,8 @@ struct Header {
 const _: () = assert!(size_of::<Header>() == 16);
 #[cfg(feature = "extended-header")]
 const _: () = assert!(size_of::<Header>() == 32);
+// The RSEQ assembly loads and stores `next` at offset 0 of the header.
+const _: () = assert!(std::mem::offset_of!(Header, next) == 0);
 
 impl Header {
     pub const SIZE: usize = size_of::<Self>();

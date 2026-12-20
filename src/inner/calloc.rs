@@ -26,13 +26,37 @@ macro_rules! calloc_zero {
     ($header:expr, $ptr:expr, $actual_size:expr, $effective_size:expr) => {
         let flags = unsafe { (*$header.as_ptr()).flags };
 
-        if flags == Flags::Allocated || flags == Flags::Reclaimed || flags == Flags::BigAlloc {
+        if flags == Flags::Allocated || flags == Flags::Reclaimed {
             zero(
                 $ptr.cast_as_ptr() as *mut u8,
                 $actual_size.min($effective_size),
             )
         }
     };
+}
+
+// A trimmed small block had only the whole pages inside its payload advised
+// away (see `SlabCache::release_memory`). With MADV_DONTNEED those read back
+// as zero, and nothing writes a free block's payload, so only the partial
+// edge pages still hold old bytes. Zeroing just the edges avoids faulting the
+// released interior pages straight back in.
+#[inline(never)]
+unsafe fn zero_reclaimed_edges(payload: *mut u8, class_size: usize, len: usize) {
+    const PAGE: usize = 4096;
+    let start = payload as usize;
+    let page_start = (start + PAGE - 1) & !(PAGE - 1);
+    let page_end = (start + class_size) & !(PAGE - 1);
+    let end = start + len.min(class_size);
+
+    if page_start >= page_end {
+        zero(payload, end - start);
+        return;
+    }
+
+    zero(payload, page_start.min(end) - start);
+    if end > page_end {
+        zero(page_end as *mut u8, end - page_end);
+    }
 }
 
 #[inline(never)]
@@ -79,7 +103,11 @@ pub unsafe fn rs_calloc_inner(size: usize, zero_size: usize) -> MaybeNull<Header
         Some(class) => {
             let actual_size = SIZE_CLASSES[class];
 
-            calloc_zero!(header, ptr, actual_size, effective_size);
+            if !cfg!(feature = "lazy-page-trim") && header.flags == Flags::Reclaimed {
+                zero_reclaimed_edges(ptr.cast_as_ptr(), actual_size, effective_size);
+            } else {
+                calloc_zero!(header, ptr, actual_size, effective_size);
+            }
             header.flags = Flags::Allocated;
 
             ptr

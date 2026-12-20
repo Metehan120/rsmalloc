@@ -12,7 +12,9 @@ use std::{
 use portable_atomic::AtomicU128;
 use rustix::mm::{MapFlags, ProtFlags, mmap_anonymous};
 
-use crate::{MetaData, internals::once::Once, record_mmap_call, utility::NUM_SIZE_CLASSES};
+use crate::{
+    MetaData, RSMallocError, internals::once::Once, record_mmap_call, utility::NUM_SIZE_CLASSES,
+};
 
 #[cfg(feature = "debug")]
 pub static GLOBAL_QUEUE_REPORTS: AtomicUsize = AtomicUsize::new(0);
@@ -128,16 +130,25 @@ impl BulkFillQueue {
             let node_count = node_count.max(1);
             let bytes = size_of::<[ClassSlots; NUM_SIZE_CLASSES]>() * node_count;
             record_mmap_call(bytes);
-            if let Ok(mem) = mmap_anonymous(
+            // Without the queue, partially consumed refill spans that miss their
+            // per-CPU slot would be silently dropped, so treat failure as fatal.
+            let mem = mmap_anonymous(
                 null_mut(),
                 bytes,
                 ProtFlags::READ | ProtFlags::WRITE,
                 MapFlags::PRIVATE,
-            ) {
-                *self.nodes.get() = mem as *mut [ClassSlots; NUM_SIZE_CLASSES];
-                self.node_count.store(node_count, Ordering::Release);
-                self.is_numa.store(is_numa, Relaxed);
-            }
+            )
+            .unwrap_or_else(|err| {
+                RSMallocError::OutOfMemory {
+                    errno: Some(err.raw_os_error()),
+                    size: bytes,
+                    subsystem: "pending_queue.rs mmap pending queue",
+                }
+                .log_and_abort()
+            });
+            *self.nodes.get() = mem as *mut [ClassSlots; NUM_SIZE_CLASSES];
+            self.node_count.store(node_count, Ordering::Release);
+            self.is_numa.store(is_numa, Relaxed);
         });
     }
 

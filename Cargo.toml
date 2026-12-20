@@ -3,7 +3,7 @@
 name = "rsmalloc"
 description = "An RSEQ-based general-purpose memory allocator written in Rust"
 license = "MIT"
-version = "0.3.0-alpha"
+version = "0.3.1-alpha"
 repository = "https://github.com/Metehan120/rsmalloc"
 edition = "2024"
 
@@ -23,6 +23,8 @@ thiserror = { version = "2", default-features = false }
 
 [features]
 default = []
+# just an place holder for compability
+confidence-predictor = []
 allocator-api = []
 allocator-api-feature-gate = ["allocator-api"]
 native-allocation-api = []

@@ -46,7 +46,7 @@ All Cargo features are disabled by default. Select protections for testing and m
 | `zero-small-on-free` | Clears payloads in the 16–64 byte size classes. It does not clear all allocations or provide a general secret-erasure guarantee. | Free-path stores. |
 | `extra-checks` | Bundles the four features above. Additional checks and small-free zeroing do not make RSMalloc a hardened allocator. | Combined costs; benchmark the bundle as its own configuration. |
 | `explicit-zero` | Uses `explicit_bzero` for calloc zeroing where needed; not general zero-on-free. | Zeroing-path cost. |
-| `abort-on-rseq-failure` | Aborts when a sampled RSEQ CPU ID is `u32::MAX`. It does not supply RSEQ support or make unsupported environments safe. | An additional RSEQ-state check. |
+| `abort-on-rseq-failure` | Aborts when a sampled RSEQ CPU ID is an invalid sentinel (`-1` uninitialized or `-2` registration failed). It does not supply RSEQ support or make unsupported environments safe. | An additional RSEQ-state check. |
 
 There are no `guard-pages-thp` or `guard-pages-ignore-thp` Cargo features in this release. Do not rely on guard-page protection from this allocator.
 

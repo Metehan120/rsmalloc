@@ -312,8 +312,11 @@ pub unsafe fn rs_realloc(
         let old_alignment = observed_alignment(ptr_addr);
         #[cfg(feature = "preload")]
         let new_alignment = if is_offset { old_alignment } else { 16 };
+        // Ordinary allocations only promise 16 bytes; using an address's
+        // incidental alignment would push them onto the memalign path.
         #[cfg(not(feature = "preload"))]
-        let new_alignment = new_alignment.unwrap_or(old_alignment);
+        let new_alignment =
+            new_alignment.unwrap_or(if is_offset { old_alignment } else { 16 });
 
         if is_offset || old_alignment < new_alignment {
             return aligned_realloc(ptr, new_size, new_alignment);

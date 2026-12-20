@@ -113,7 +113,7 @@ The wrappers sample `cpu_id_start` with `read_volatile`; assembly validates the 
 Migration between sampling and entry therefore causes failure instead of allowing publication to an unrelated CPU's local head.
 `get_cs_ptr` returns the address of `rseq_cs` for batch push; single push and pop derive field displacements with `offset_of!`.
 
-With `abort-on-rseq-failure`, `get_rseq` currently aborts only when `cpu_id == u32::MAX` (the `-1` sentinel).
+With `abort-on-rseq-failure`, `get_rseq` aborts when `cpu_id` is either Linux invalid-CPU sentinel: `-1` (uninitialized) or `-2` (registration failed).
 It does not explicitly check the registration-failed sentinel `-2` (`u32::MAX - 1`).
 Without it, this helper does not provide a non-RSEQ fallback for an unavailable registration.
 The AArch64 thread-pointer helper is not evidence of an AArch64 local-list implementation: `rseq_asm.rs` currently contains x86-64 instructions.

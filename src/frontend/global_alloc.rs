@@ -505,10 +505,15 @@ unsafe impl GlobalAlloc for RSMalloc {
     /// `ptr` must have been allocated by this allocator with `layout`, and the
     /// caller must uphold Rust's `GlobalAlloc::realloc` safety contract.
     #[inline]
-    unsafe fn realloc(&self, ptr: *mut u8, _: Layout, new_size: usize) -> *mut u8 {
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
         self.init();
 
-        rs_realloc(MaybeNull::new(ptr as *mut Header), new_size, None).cast_as_ptr()
+        rs_realloc(
+            MaybeNull::new(ptr as *mut Header),
+            new_size,
+            Some(layout.align()),
+        )
+        .cast_as_ptr()
     }
 
     /// Allocates zeroed memory.
@@ -674,7 +679,8 @@ impl RSMalloc {
     /// Reallocates memory with the requested size and alignment.
     ///
     /// `Some(alignment)` requests a nonzero power-of-two alignment; `None`
-    /// preserves the alignment observed from the old pointer (16 for null).
+    /// keeps 16 for ordinary allocations (and null) and preserves the observed
+    /// alignment of over-aligned ones.
     /// Invalid alignment returns null without freeing the original allocation.
     /// With valid alignment, a non-null pointer with zero `new_size` is freed.
     ///

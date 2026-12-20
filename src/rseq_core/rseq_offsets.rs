@@ -21,6 +21,9 @@ unsafe extern "C" {
     pub static __rseq_size: u32;
 }
 
+#[cfg(feature = "abort-on-rseq-failure")]
+const RSEQ_CPU_ID_REGISTRATION_FAILED: u32 = -2i32 as u32;
+
 #[inline(always)]
 pub fn get_rseq() -> &'static rseq {
     let rseq_ptr: *mut rseq;
@@ -51,8 +54,10 @@ pub fn get_rseq() -> &'static rseq {
     }
 
     let pointer = unsafe { &*rseq_ptr };
+    // Linux uses -1 (RSEQ_CPU_ID_UNINITIALIZED) and -2
+    // (RSEQ_CPU_ID_REGISTRATION_FAILED) as invalid CPU IDs.
     #[cfg(feature = "abort-on-rseq-failure")]
-    if unlikely(pointer.cpu_id == u32::MAX) {
+    if unlikely(pointer.cpu_id >= RSEQ_CPU_ID_REGISTRATION_FAILED) {
         RSMallocError::RseqUnavailable.log_and_abort();
     }
 

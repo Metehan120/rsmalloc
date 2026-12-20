@@ -1,8 +1,27 @@
 # Updates
 
-## Unreleased
+## v0.3.1-alpha
 
-- Made confidence-based transfer batching the only transfer policy so batching adapts to supply under memory pressure. Removed the `confidence-predictor` Cargo feature and the original inventory-smoothing policy (`AdaptiveBatching::update_transfer`). Bulk-fill and trim-lifetime predictors are unchanged. Builds that enabled `confidence-predictor` must drop it from their feature list.
+v0.3.1-alpha (alpha-3.1) is a point release ahead of alpha-4, following the project's revival. It makes confidence-based transfer batching the only transfer policy, so batching keeps adapting to supply under memory pressure, and fixes bugs found while auditing the allocator: NUMA placement that never applied, `realloc` needlessly taking the aligned path, and `calloc` committing memory that was already zero. No public API changes.
+
+### Behavior changes
+
+- Confidence-based transfer batching is now the only transfer policy. The original inventory-smoothing policy (`AdaptiveBatching::update_transfer`) is removed. Bulk-fill and trim-lifetime predictors are unchanged. The `confidence-predictor` Cargo feature is kept as a no-op placeholder so existing feature lists still build; it will be removed in a later release.
+
+### Fixes
+
+- NUMA binding never took effect: `mbind` received `maxnode = node + 1`, which the kernel truncates to an empty mask, so every NUMA preference failed with `EINVAL` and was silently ignored. It now passes `node + 2`.
+- `realloc` promoted ordinary allocations to the aligned path. `GlobalAlloc::realloc` ignored its `Layout`, and `rs_realloc` with no alignment used the pointer's incidental address alignment (often 32–512 bytes), so moving reallocs went through `memalign`, wasted space, and lost in-place growth afterwards. `GlobalAlloc::realloc` now passes the layout's alignment, and `None` keeps 16 for ordinary allocations while still preserving the alignment of over-aligned ones.
+- Zeroed allocations from the segmented bitmap no longer memset memory that is already zero. `big_malloc` discarded the slot state and always tagged the block for zeroing, so `calloc`/`alloc_zeroed` committed every page of a fresh 4–64 MiB block. Never-used slots, and trimmed slots when trimming uses `MADV_DONTNEED`, now skip zeroing; dirty slots and `lazy-page-trim` (`MADV_FREE`) slots are still zeroed. Removed the internal `Flags::BigAlloc` state.
+- `calloc` reusing a trimmed small block (classes of 4096 bytes and up) now zeroes only the partial edge pages. The interior pages were discarded with `MADV_DONTNEED` and already read as zero, so zeroing them faulted released memory straight back in. `lazy-page-trim` (`MADV_FREE`) still zeroes the whole block.
+- Pending-queue initialization now aborts with an out-of-memory error if its mapping fails. Previously the failure was ignored, and partially consumed refill spans that missed their per-CPU slot were silently dropped.
+- Preload: `aligned_alloc` no longer rejects sizes that are not a multiple of the alignment. C17 dropped that requirement and glibc and musl accept such sizes; only a non-power-of-two alignment returns `EINVAL`.
+- Per-CPU cache bootstrap recorded its bitmap mapping as three times the bitmap size instead of the two it maps, inflating mmap accounting.
+
+### Hardening
+
+- `abort-on-rseq-failure` now also aborts on `cpu_id == -2` (`RSEQ_CPU_ID_REGISTRATION_FAILED`), not only `-1` (uninitialized).
+- Added a compile-time assertion that `Header::next` is at offset 0, which the RSEQ assembly relies on, for both header layouts.
 
 ## v0.3.0-alpha
 

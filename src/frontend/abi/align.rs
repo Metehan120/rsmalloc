@@ -28,7 +28,9 @@ static MEMALIGN: unsafe extern "C" fn(alignment: usize, size: usize) -> *mut c_v
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn aligned_alloc(alignment: usize, size: usize) -> *mut c_void {
-    if alignment == 0 || !alignment.is_power_of_two() || !size.is_multiple_of(alignment) {
+    // C17 (DR 460) dropped the size-multiple requirement; glibc and musl
+    // accept any size, so only the alignment is validated.
+    if !alignment.is_power_of_two() {
         *__errno_location() = Errno::INVAL.raw_os_error();
         return null_mut();
     }
@@ -93,6 +95,21 @@ mod tests {
                 assert!(ptr.is_null());
                 assert_eq!(errno, Errno::NOMEM.raw_os_error());
             }
+        }
+    }
+
+    #[test]
+    fn aligned_alloc_accepts_size_not_multiple_of_alignment() {
+        unsafe {
+            for (alignment, size) in [(64, 100), (4096, 1), (32, 33)] {
+                let ptr = aligned_alloc(alignment, std::hint::black_box(size));
+                assert!(!ptr.is_null());
+                assert_eq!(ptr as usize % alignment, 0);
+                crate::frontend::abi::free::free(ptr);
+            }
+            *__errno_location() = 0;
+            assert!(aligned_alloc(48, 96).is_null());
+            assert_eq!(*__errno_location(), Errno::INVAL.raw_os_error());
         }
     }
 

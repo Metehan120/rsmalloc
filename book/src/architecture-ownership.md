@@ -219,9 +219,10 @@ retains capacity and does not physically trim.
 
 Replacement allocates first, returns null on failure, then copies `min(old class/metadata/offset-adjusted
 usable size, new_size)` and frees the old allocation. New extension bytes are not initialized by ordinary
-realloc. Alignment is inferred as `1 << trailing_zeros(address)`, not recovered from a stored request. Rust
-`None` preserves observed alignment; preload preserves it for offset allocations but uses 16 for ordinary
-ones. Alignment above 16 takes `memalign_inner`; a stronger alignment alone can force a move. Source:
+realloc. Alignment is inferred as `1 << trailing_zeros(address)`, not recovered from a stored request.
+`GlobalAlloc::realloc` passes its layout's alignment. `None` (and preload) preserves observed alignment for
+offset allocations but uses 16 for ordinary ones, so an address's incidental alignment never promotes an
+ordinary allocation. Alignment above 16 takes `memalign_inner`; a stronger alignment alone can force a move. Source:
 `src/inner/realloc.rs` — `rs_realloc`, `small_realloc`, `big_realloc`, `aligned_realloc`,
 `replace_allocation`, `observed_alignment`; `src/backend/page_allocator.rs` — `try_grow_inplace`;
 `src/big_allocations/segmented_bitmap.rs` — `try_grow_inplace`.

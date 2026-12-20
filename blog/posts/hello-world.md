@@ -34,7 +34,9 @@ That didn't add up. So RSMalloc is back.
 
 I'm not reviving it to win anything.
 
-- **No deadlines.** It moves when it's ready.
+- **No rushing.** I never promised deadlines, but I used to push releases out fast so the project wouldn’t be forgotten. Not anymore. It moves when it’s ready.
+- **No more sunsets.** RSMalloc stays maintained from here on, without deadline
+  promises. Critical security issues, like a CVE, are the exception and get fixed first.
 - **No race against mimalloc or anyone else.** I'm not chasing a benchmark ranking.
 - **Correctness before performance.** If a change is faster but harder to reason about
   or less safe, I take the slower, correct version.

@@ -23,7 +23,7 @@ The supported target is Linux `x86_64` with libc-provided RSEQ TLS, such as glib
 2. Identify the libc actually loaded by this process, not just the host's package version. Check launch-time libc tunables, sandbox/seccomp policy, and whether kernel RSEQ support and registration are available in the failing environment.
 3. Compare the same artifact in a supported environment, changing one environment component at a time. A libc version number alone does not prove usable per-thread RSEQ state.
 
-Do not disable libc RSEQ registration as a workaround for this allocator. `abort-on-rseq-failure` adds an abort on sampled CPU ID `u32::MAX`; it does not enable missing support. Missing deployment prerequisites should block use of RSMalloc in that environment.
+Do not disable libc RSEQ registration as a workaround for this allocator. `abort-on-rseq-failure` adds an abort when the sampled CPU ID is an invalid sentinel (`-1` uninitialized or `-2` registration failed); it does not enable missing support. Missing deployment prerequisites should block use of RSMalloc in that environment.
 
 ## The application is slower
 

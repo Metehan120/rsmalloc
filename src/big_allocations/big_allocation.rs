@@ -61,13 +61,19 @@ pub unsafe fn big_malloc(size: usize, aligned: bool) -> MaybeNull<Header> {
     if size <= 1024 * 1024 * 64 && SEGMENTED_BITMAP_INIT {
         let segmented_bitmap = SEGMENTED_BITMAP_BACKEND.alloc(aligned_total, node_id, cpu_id);
 
-        if let Some((addr, order, _, region)) = segmented_bitmap {
+        if let Some((addr, order, state, region)) = segmented_bitmap {
             actual_ptr = addr as *mut u8;
             segmented_bitmap_region = region;
             registered = true;
             mapped_total = 1 << order;
 
-            flags = Flags::BigAlloc;
+            // calloc zeroes only Allocated/Reclaimed payloads. Never-used slots
+            // are fresh zero pages. Trim advises whole slots, so MADV_DONTNEED
+            // leaves them zero too; MADV_FREE (lazy-page-trim) may not.
+            flags = match state {
+                Flags::Reclaimed if !cfg!(feature = "lazy-page-trim") => Flags::NotAllocated,
+                state => state,
+            };
         }
     }
 

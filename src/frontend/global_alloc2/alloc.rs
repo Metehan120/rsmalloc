@@ -179,9 +179,14 @@ unsafe impl GlobalAlloc for RSMalloc {
     }
 
     #[inline]
-    unsafe fn realloc(&self, ptr: *mut u8, _: Layout, new_size: usize) -> *mut u8 {
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
         unsafe { self.init() };
-        rs_realloc(MaybeNull::new(ptr as *mut Header), new_size, None).cast_as_ptr()
+        rs_realloc(
+            MaybeNull::new(ptr as *mut Header),
+            new_size,
+            Some(layout.align()),
+        )
+        .cast_as_ptr()
     }
 
     #[inline]

@@ -1,6 +1,6 @@
 ## Project status: revived, correctness first
 
-**From the maintainer**: RSMalloc was sunsetted for a while and is now active again, on my own terms. The reason is [ZanUI](https://github.com/Metehan120/zanui), another project of mine: a media-heavy anime client whose memory pressure the other allocators I tried couldn't handle. RSMalloc is being revived to serve that use case. There are no deadlines. I'm not trying to beat mimalloc or any other allocator. **Correctness comes before performance**: when a change makes the allocator faster but harder to reason about or less safe, I'll take the slower, correct version. Updates will arrive when they're ready, and I'm still a student, so the pace will be uneven.
+**From the maintainer**: RSMalloc was sunsetted for a while and is now active again, on my own terms. The reason is [ZanUI](https://github.com/Metehan120/zanui), another project of mine: a media-heavy anime client whose memory pressure the other allocators I tried couldn't handle. RSMalloc is being revived to serve that use case. There are no deadlines. I'm not trying to beat mimalloc or any other allocator. **Correctness comes before performance**: when a change makes the allocator faster but harder to reason about or less safe, I'll take the slower, correct version. Updates will arrive when they're ready, and I'm still a student, so the pace will be uneven. There won't be another sunset: RSMalloc will stay maintained, without any deadline promises. The exception is critical security issues, such as a CVE, which get fixed as a priority.
 
 Bug reports, correctness reviews, and test cases are the most useful contributions. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -312,7 +312,7 @@ cargo build --release --features preload,experimental-predictive-demand
 | `validate-foreign-first` | Checks ownership before metadata reads during free, including recovered aligned pointers. Adds ownership lookups. |
 | `zero-small-on-free` | Clears 16–64B allocation payloads when freed. |
 | `explicit-zero` | Uses `explicit_bzero` for `calloc`, preventing removal of the zeroing operation. |
-| `abort-on-rseq-failure` | Aborts when RSEQ reports the invalid CPU ID `u32::MAX`. |
+| `abort-on-rseq-failure` | Aborts when RSEQ reports an invalid CPU ID (`-1` uninitialized or `-2` registration failed). |
 | `disable-magic-security-checks` | **Weakens protection:** disables magic-based double-free and corruption checks. |
 | `expose-security-critical-settings` | **Advanced:** exposes settings that can weaken magic randomization and foreign-pointer handling. |
 

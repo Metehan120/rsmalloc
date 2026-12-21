@@ -2,7 +2,7 @@
 
 ## v0.3.1-alpha
 
-v0.3.1-alpha (alpha-3.1) is a point release ahead of alpha-4, following the project's revival. It makes confidence-based transfer batching the only transfer policy, so batching keeps adapting to supply under memory pressure, and fixes bugs found while auditing the allocator: NUMA placement that never applied, `realloc` needlessly taking the aligned path, and `calloc` committing memory that was already zero. No public API changes.
+v0.3.1-alpha (alpha-3.1) is a point release ahead of beta, following the project's revival. It makes confidence-based transfer batching the only transfer policy, so batching keeps adapting to supply under memory pressure, and fixes bugs found while auditing the allocator: NUMA placement that never applied, `realloc` needlessly taking the aligned path, and `calloc` committing memory that was already zero. No public API changes.
 
 ### Behavior changes
 

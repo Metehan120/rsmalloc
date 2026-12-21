@@ -10,7 +10,7 @@ An RSEQ-based memory allocator for Rust and C applications on Linux `x86_64`. RS
 
 > **Warning: do not use RSMalloc in production.** It is alpha software, has not been comprehensively audited, and its API is not settled.
 
-**Status: `0.3.0-alpha`. Usable, but don't trust it blindly.** "Alpha" here doesn't mean unstable: RSMalloc is stable enough to power real applications (it is ZanUI's default allocator). It means performance, correctness, and stability bugs can still coexist with that, so test it on your workload and keep a fallback allocator. The API is also not settled yet: expect breaking changes between releases, and pin an exact version (ZanUI pins `=0.3.0-alpha`). Performance and memory retention are workload-dependent. See [Status & Limitations](#status--limitations) before using it outside development.
+**Status: `0.3.0-alpha`. Usable, but don't trust it blindly.** "Alpha" here doesn't mean unstable: RSMalloc is stable enough to power real applications (it is ZanUI's default allocator). It means performance, correctness, and stability bugs can still coexist with that, so test it on your workload and keep a fallback allocator. The API is also not settled yet: expect breaking changes between releases, and pin an exact version (ZanUI pins `=0.3.1-alpha`). Performance and memory retention are workload-dependent. See [Status & Limitations](#status--limitations) before using it outside development.
 
 [crates.io](https://crates.io/crates/rsmalloc) · [Blog](blog/README.md) · [User and Performance Guide](book/src/introduction.md) · [Architecture](ARCHITECTURE.md) · [Release Notes](UPDATES.md) · [Roadmap](ROADMAP.md) · [Todo](TODO.md) · [Benchmarks](benchmarks/benchmarks.md) · [Contributing](CONTRIBUTING.md)
 

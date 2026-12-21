@@ -1,6 +1,6 @@
 # Security and Reliability
 
-**RSMalloc `0.3.0-alpha` is alpha-quality software, not production-ready.** Test coverage and deployment experience are limited, and the allocator has not been comprehensively audited. Allocator bugs can corrupt memory or compromise the host application. Hardening features do not change that status.
+**RSMalloc `0.3.1-alpha` is alpha-quality software, not production-ready.** Test coverage and deployment experience are limited, and the allocator has not been comprehensively audited. Allocator bugs can corrupt memory or compromise the host application. Hardening features do not change that status.
 
 ## Proper allocator use
 
@@ -62,4 +62,4 @@ Keep the allocator commit/version, enabled features, compiler/profile, configura
 
 Exercise failures as well as steady state: allocation pressure, allocator-boundary mistakes, thread and process lifecycle changes, and bursts followed by idle periods. Compare [diagnostic builds](./diagnostics.md) with the original reproducer, since instrumentation changes timing and can hide races. Successful stress runs are useful evidence, not proof of safety.
 
-For suspected vulnerabilities, follow the repository's `SECURITY.md`: report privately to **metehanzafer@proton.me** with a minimal reproducer, impact, affected commit/version, build features (especially `validate-foreign-first`), integration mode, kernel/libc, and crash evidence. The policy supports only the latest `0.3.0-alpha` release on `main`/`development`, with no LTS or backport commitment. Ordinary correctness reports without a suspected security impact can use the regular issue channel. Review core dumps and logs for secrets before sharing them.
+For suspected vulnerabilities, follow the repository's `SECURITY.md`: report privately to **metehanzafer@proton.me** with a minimal reproducer, impact, affected commit/version, build features (especially `validate-foreign-first`), integration mode, kernel/libc, and crash evidence. The policy supports only the latest `0.3.1-alpha` release on `main`/`development`, with no LTS or backport commitment. Ordinary correctness reports without a suspected security impact can use the regular issue channel. Review core dumps and logs for secrets before sharing them.

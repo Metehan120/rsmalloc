@@ -4,12 +4,12 @@ rsmalloc is alpha-stage software, not production-ready, and has not been compreh
 
 ## Supported versions
 
-Only the latest `0.3.0-alpha` release on the `main`/`development` branches is supported. There is no LTS or backport policy at this stage; fixes land as new alpha releases. Include an exact commit when reporting a development build, since branch contents and feature behavior can change.
+Only the latest `0.3.1-alpha` release on the `main`/`development` branches is supported. There is no LTS or backport policy at this stage; fixes land as new alpha releases. Releases have no fixed schedule, but critical security issues get priority. Include an exact commit when reporting a development build, since branch contents and feature behavior can change.
 
 | Version | Supported |
 |---|---|
-| `0.3.0-alpha` (latest) | Yes |
-| `0.2.0-alpha` and earlier | No |
+| `0.3.1-alpha` (latest) | Yes |
+| `0.3.0-alpha` and earlier | No |
 
 ## Ownership contract
 
@@ -50,7 +50,7 @@ Default bootstrap randomizes header magic values and the aligned-allocation tag.
 | `zero-small-on-free` | Clears payloads in the 16, 32, 48, and 64 byte size classes. Does not clear all allocation sizes or provide a general secret-erasure guarantee. |
 | `extra-checks` | Enables the four features above. Provides additional checks and small-free zeroing; does not make rsmalloc a hardened allocator or establish production readiness. |
 | `explicit-zero` | Uses `explicit_bzero` for explicit calloc zeroing where needed. Does not enable general zero-on-free. |
-| `abort-on-rseq-failure` | Adds an abort check for the sampled uninitialized RSEQ CPU-ID sentinel. Does not provide RSEQ registration or make unsupported RSEQ environments usable. |
+| `abort-on-rseq-failure` | Adds an abort check for the sampled RSEQ CPU-ID sentinels: `-1` (uninitialized) and `-2` (registration failed). Does not provide RSEQ registration or make unsupported RSEQ environments usable. |
 
 Hardening features can affect allocation footprint, memory use, and throughput; evaluate the actual enabled combination. The allocator does not provide general guard-page isolation, quarantine-based UAF protection, or cryptographically authenticated freelists. Mapping reuse and arena bump allocation are not randomized object-placement guarantees.
 

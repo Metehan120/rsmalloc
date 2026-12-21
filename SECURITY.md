@@ -4,12 +4,12 @@ rsmalloc is alpha-stage software, not production-ready, and has not been compreh
 
 ## Supported versions
 
-Only the latest `0.3.1-alpha` release on the `main`/`development` branches is supported. There is no LTS or backport policy at this stage; fixes land as new alpha releases. Releases have no fixed schedule, but critical security issues get priority. Include an exact commit when reporting a development build, since branch contents and feature behavior can change.
+Only the latest release on the `main`/`development` branches is supported. There is no LTS or backport policy at this stage; fixes land as new alpha releases. Releases have no fixed schedule, but critical security issues get priority. Include an exact commit when reporting a development build, since branch contents and feature behavior can change.
 
 | Version | Supported |
 |---|---|
-| `0.3.1-alpha` (latest) | Yes |
-| `0.3.0-alpha` and earlier | No |
+| Latest release | Yes |
+| Older releases | No |
 
 ## Ownership contract
 

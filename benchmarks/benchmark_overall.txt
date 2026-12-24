@@ -1,6 +1,5 @@
 # test    alloc   time  rss    user  sys  page-faults page-reclaims
 
-# Unreleased version of rsmalloc, benchmarks are have not yet settled.
 rsmalloc alpha-3:
 # Column-wise medians across the latest 10 runs for 20 workloads.
 cfrac           sys     3.0250   7440     3.015    0.000  0           259.5

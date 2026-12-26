@@ -1,9 +1,3 @@
-## Project status: revived, correctness first
-
-**From the maintainer**: RSMalloc was sunsetted for a while and is active again. The reason is [ZanUI](https://github.com/Metehan120/zanui), another project of mine: a media-heavy anime client whose memory pressure was a struggle for the other allocators I tried. There are no deadlines, and I'm not competing with mimalloc or anyone else. **Correctness comes first**: if a change is faster but harder to reason about, I'd rather keep the slower, correct version. Updates come when they're ready, and since I'm still a student the pace may be uneven. I don't plan to sunset it again; it will keep being maintained, and critical security issues such as a CVE get priority.
-
-Bug reports, correctness reviews, and test cases are the most useful contributions. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
 # RSMalloc (Rust/RSEQ memory allocator)
 
 An RSEQ-based memory allocator for Rust and C applications on Linux `x86_64`. RSMalloc focuses on low-overhead concurrent allocation for real workloads: small-allocation caches belong to CPUs, not threads, and reusable blocks can move between CPUs as demand changes. Larger allocations use a NUMA-aware segmented-bitmap backend or direct mappings.
